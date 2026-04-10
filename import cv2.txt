@@ -1,0 +1,47 @@
+import cv2
+import numpy as np
+
+# Read image
+img = cv2.imread(&#39;input.jpg&#39;)
+rows, cols = img.shape[:2]
+
+# 1. Translation
+tx, ty = 100, 50
+M_translate = np.float32([[1, 0, tx],
+[0, 1, ty]])
+translated = cv2.warpAffine(img, M_translate, (cols, rows))
+
+# 2. Rotation
+angle = 45
+center = (cols//2, rows//2)
+M_rotate = cv2.getRotationMatrix2D(center, angle, 1)
+rotated = cv2.warpAffine(img, M_rotate, (cols, rows))
+
+# 3. Scaling
+scaled = cv2.resize(img, None, fx=0.5, fy=0.5)
+
+# 4. Affine Transformation
+pts1 = np.float32([[50, 50], [200, 50], [50, 200]])
+
+pts2 = np.float32([[10, 100], [200, 50], [100, 250]])
+M_affine = cv2.getAffineTransform(pts1, pts2)
+affine = cv2.warpAffine(img, M_affine, (cols, rows))
+
+# 5. Perspective Transformation
+pts1 = np.float32([[0, 0], [cols-1, 0], [0, rows-1], [cols-1, rows-1]])
+pts2 = np.float32([[0, 0], [cols-1, 0], [100, rows-1], [cols-100, rows-
+1]])
+M_perspective = cv2.getPerspectiveTransform(pts1, pts2)
+perspective = cv2.warpPerspective(img, M_perspective, (cols,
+rows))
+
+# Display results
+cv2.imshow(&quot;Original&quot;, img)
+cv2.imshow(&quot;Translated&quot;, translated)
+cv2.imshow(&quot;Rotated&quot;, rotated)
+cv2.imshow(&quot;Scaled&quot;, scaled)
+cv2.imshow(&quot;Affine&quot;, affine)
+cv2.imshow(&quot;Perspective&quot;, perspective)
+
+cv2.waitKey(0)
+cv2.destroyAllWindows()
